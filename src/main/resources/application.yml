@@ -35,3 +35,9 @@ mybatis:
   type-aliases-package: org.siwon.sprouty.domain.**
   # 마이바티스 매퍼 XML 파일 경로 지정
   mapper-locations: classpath:sql/mybatis/mappers/*_mapper.xml
+
+sprouty:
+  api:
+    base-path: /api
+    version: v1
+    prefix: ${sprouty.api.base-path}/${sprouty.api.version}

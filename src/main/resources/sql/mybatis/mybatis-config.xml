@@ -11,9 +11,13 @@
         <setting name="lazyLoadingEnabled" value="false"/>
         <!-- 컬럼명과 필드명 매핑 활성화 -->
         <setting name="mapUnderscoreToCamelCase" value="true"/>
-        <!-- 컬럼의 값이 NULL일 경우, 필드의 'setter()' 또는 Map의 'push()' 호출로 NULL 누락 방지 -->
+        <!-- 컬럼의 값이 NULL일 경우, 필드의 'setter() 메소드' 또는 Map의 'put() 메소드' 호출로 NULL 누락 방지 -->
         <setting name="callSettersOnNulls" value="true"/>
         <!-- INSERT 또는 UPDATE시 NULL값이 포함될 경우 그대로 NULL 사용 -->
         <setting name="jdbcTypeForNull" value="NULL"/>
     </settings>
+
+    <plugins>
+        <plugin interceptor="org.siwon.sprouty.global.infra.interceptor.BaseTimeAuditInterceptor"/>
+    </plugins>
 </configuration>
