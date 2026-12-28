@@ -22,7 +22,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
  * @author 박 시 원
  * @version 1.0
  */
-@RestControllerAdvice(basePackages = "org.siwon.sprouty.domain")
+@RestControllerAdvice(basePackages = "org.siwon.sprouty")
 @RequiredArgsConstructor
 public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
 
@@ -30,13 +30,9 @@ public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
 
     @Override
     public boolean supports(MethodParameter returnType, Class<? extends HttpMessageConverter<?>> converterType) {
-        if (returnType.hasMethodAnnotation(ExceptionHandler.class)) {
-            return false;
-        }
-
         Class<?> parameterType = returnType.getParameterType();
-        /* 파일 다운로드 요청에 대한 응답은 래핑 작업에서 제외한다 */
-        if (Resource.class.isAssignableFrom(parameterType) || byte[].class.isAssignableFrom(parameterType)) {
+        /* 예외 처리 응답 및 파일 다운로드 요청에 대한 응답은 래핑 작업에서 제외한다. */
+        if (returnType.hasMethodAnnotation(ExceptionHandler.class) || isBinaryResource(parameterType)) {
             return false;
         }
         return ResponseEntity.class.isAssignableFrom(parameterType);
@@ -46,23 +42,31 @@ public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
     public Object beforeBodyWrite(Object body, MethodParameter returnType, MediaType selectedContentType,
                                   Class<? extends HttpMessageConverter<?>> selectedConverterType, ServerHttpRequest request,
                                   ServerHttpResponse response) {
-        final HttpStatus resolved = resolveHttpStatus(response);
+        if (body instanceof Resource || body instanceof byte[]) {
+            return body;
+        }
+
+        HttpStatus resolved = determineHttpStatus(response);
         ResponseStatus status = ResponseStatus.successOf(resolved);
         if (body == null) {
             return ApiResponse.success(status);
         }
 
-        ApiResponse<?> wrapped = ApiResponse.success(status, body);
+        ApiResponse<?> responseBody = ApiResponse.success(status, body);
         if (body instanceof String) {
-            return serializeToJson(response, wrapped);
+            return serializeToJson(response, responseBody);
         }
-        return wrapped ;
+        return responseBody;
     }
 
-    private HttpStatus resolveHttpStatus(ServerHttpResponse response) {
+    private boolean isBinaryResource(Class<?> clazz) {
+        return Resource.class.isAssignableFrom(clazz) || byte[].class.isAssignableFrom(clazz);
+    }
+
+    private HttpStatus determineHttpStatus(ServerHttpResponse response) {
         if (response instanceof ServletServerHttpResponse servletServerHttpResponse) {
             int status = servletServerHttpResponse.getServletResponse().getStatus();
-            final HttpStatus resolved = HttpStatus.resolve(status);
+            HttpStatus resolved = HttpStatus.resolve(status);
             if (resolved != null) {
                 return resolved;
             }
@@ -70,12 +74,12 @@ public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
         return HttpStatus.OK;
     }
 
-    private Object serializeToJson(ServerHttpResponse response, ApiResponse<?> wrapped) {
+    private Object serializeToJson(ServerHttpResponse response, ApiResponse<?> responseBody) {
         try {
             response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
-            return objectMapper.writeValueAsString(wrapped);
+            return objectMapper.writeValueAsString(responseBody);
         } catch (JsonProcessingException e) {
-            throw new RuntimeException("Failed to serialize response body.", e);
+            throw new RuntimeException("Failed to serialize response.", e);
         }
     }
 }

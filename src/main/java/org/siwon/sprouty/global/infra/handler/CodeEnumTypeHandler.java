@@ -30,7 +30,7 @@ public class CodeEnumTypeHandler<E extends Enum<E> & CodeEnum> extends BaseTypeH
         this.type = type;
         this.enums = type.getEnumConstants();
         if (!type.isInterface() && this.enums == null) {
-            throw new IllegalArgumentException(type.getSimpleName() + " does not represent an enum type.");
+            throw new IllegalArgumentException("'" + type.getSimpleName() + "' does not represent an enum type.");
         }
     }
 
@@ -41,19 +41,19 @@ public class CodeEnumTypeHandler<E extends Enum<E> & CodeEnum> extends BaseTypeH
 
     @Override
     public E getNullableResult(ResultSet rs, String columnName) throws SQLException {
-        final String code = rs.getString(columnName);
+        String code = rs.getString(columnName);
         return rs.wasNull() ? null : lookup(code);
     }
 
     @Override
     public E getNullableResult(ResultSet rs, int columnIndex) throws SQLException {
-        final String code = rs.getString(columnIndex);
+        String code = rs.getString(columnIndex);
         return rs.wasNull() ? null : lookup(code);
     }
 
     @Override
     public E getNullableResult(CallableStatement cs, int columnIndex) throws SQLException {
-        final String code = cs.getString(columnIndex);
+        String code = cs.getString(columnIndex);
         return cs.wasNull() ? null : lookup(code);
     }
 

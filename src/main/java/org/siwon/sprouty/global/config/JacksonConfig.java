@@ -20,7 +20,6 @@ import java.time.format.DateTimeFormatter;
 public class JacksonConfig {
 
     private static final String DATE_FORMAT = "yyyy-MM-dd";
-
     private static final String DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm:ss";
 
     @Bean
