@@ -33,6 +33,7 @@ mybatis:
   config-location: classpath:sql/mybatis/mybatis-config.xml
   # 마이바티스 매퍼 쿼리 작업시 매핑 타입으로 사용될 도메인 클래스들의 패키지 경로 지정
   type-aliases-package: org.siwon.sprouty.domain.**
+  type-handlers-package: org.siwon.sprouty.global.infra.handler
   # 마이바티스 매퍼 XML 파일 경로 지정
   mapper-locations: classpath:sql/mybatis/mappers/*_mapper.xml
 
